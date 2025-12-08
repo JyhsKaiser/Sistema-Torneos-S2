@@ -10,4 +10,6 @@ import java.util.List;
 @Repository
 public interface ConvocatoriaRepository extends JpaRepository<Convocatoria, Long> {
     List<Convocatoria> findByEstadoAndDisciplina(Estado estado, String disciplina);
+
+    List<Convocatoria> findConvocatoriaByEstado(Estado estado);
 }

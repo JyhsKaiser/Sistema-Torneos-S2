@@ -23,18 +23,36 @@ public class ConvocatoriaController {
     @Autowired
     private ConvocatoriaService convocatoriaService;
 
+    @GetMapping("/todas-las-convocatorias")
+    public ResponseEntity<?> getConvocatorias() {
+        List<ConvocatoriaResponseDTO> responseDTO = convocatoriaService.obtenerTodasLasConvocatorias();
+        if (responseDTO == null) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(responseDTO);
+    }
+
     /**
      * RF-02, RF-04: Permite listar y filtrar convocatorias vigentes.
      * Endpoint que consume el cliente REST de S1 (para listar en la UI)
      * ej. http://localhost:8080/api/v1/convocatorias?estado=VIGENTE&disciplina=Fútbol
      */
     @GetMapping
-    public ResponseEntity<List<ConvocatoriaResponseDTO>> getAllConvocatorias(
+    public ResponseEntity<List<ConvocatoriaResponseDTO>> getAllConvocatoriasPorEstadoYDisciplina(
             @RequestParam(required = false) Estado estado,
             @RequestParam(required = false) String disciplina) {
 
         List<ConvocatoriaResponseDTO> convocatorias = convocatoriaService.encontrarPorEstadoYDiciplina(estado, disciplina);
         return ResponseEntity.ok(convocatorias);
+    }
+
+    @GetMapping("/estado")
+    public ResponseEntity<?> getAllConvocatoriasporEstado(@RequestParam(required = false) Estado estado) {
+        List<ConvocatoriaResponseDTO> respuesta = convocatoriaService.encontrarPorEstado(estado);
+        if(respuesta.isEmpty()){
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        }
+        return ResponseEntity.ok(respuesta);
     }
 
     /**
@@ -69,4 +87,10 @@ public class ConvocatoriaController {
                 .body(newConvocatoria);
     }
 
+
+    @DeleteMapping
+    public ResponseEntity<?> deleteTodasConvocatorias() {
+        convocatoriaService.eliminarTodasConvocatorias();
+        return ResponseEntity.noContent().build();
+    }
 }

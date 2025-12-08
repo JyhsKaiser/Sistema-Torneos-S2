@@ -22,6 +22,18 @@ public class ConvocatoriaServiceImp implements ConvocatoriaService {
     @Autowired
     private ConvocatoriaRepository convocatoriaRepository;
 
+    @Transactional
+    @Override
+    public List<ConvocatoriaResponseDTO> obtenerTodasLasConvocatorias()
+    {
+        List<Convocatoria> listaConvocatorias = convocatoriaRepository.findAll();
+        List<ConvocatoriaResponseDTO> responseDTO = new ArrayList<>();
+        listaConvocatorias.forEach(convocatoria -> {
+            responseDTO.add(convertirConvocatoriaADTO(convocatoria));
+        });
+        return responseDTO;
+    }
+
     @Override
     @Transactional
     public ConvocatoriaResponseDTO encontrarPorId(Long id) {
@@ -40,6 +52,22 @@ public class ConvocatoriaServiceImp implements ConvocatoriaService {
             listaConvocatoriaResponseDTO.add(convotacoriaDTO);
         });
         return listaConvocatoriaResponseDTO;
+    }
+
+    @Transactional
+    @Override
+    public List<ConvocatoriaResponseDTO> encontrarPorEstado(Estado estado)
+    {
+            List<Convocatoria> listaConvocatorias = convocatoriaRepository.findConvocatoriaByEstado(estado);
+            if(listaConvocatorias.isEmpty())
+            {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Convocatorias no encontradas");
+            }
+            List<ConvocatoriaResponseDTO> listaConvocatoriaResponseDTO = new ArrayList<>();
+            listaConvocatorias.forEach(convocatoria -> {
+                listaConvocatoriaResponseDTO.add(convertirConvocatoriaADTO(convocatoria));
+            });
+            return listaConvocatoriaResponseDTO;
     }
 
     @Override
@@ -125,6 +153,14 @@ public class ConvocatoriaServiceImp implements ConvocatoriaService {
 
         ConvocatoriaResponseDTO convocatoriaResponseDTO = convertirConvocatoriaADTO(convocatoria);
         return convocatoriaResponseDTO;
+    }
+
+
+    @Override
+    @Transactional
+    public void eliminarTodasConvocatorias()
+    {
+        convocatoriaRepository.deleteAll();
     }
 
     public ConvocatoriaResponseDTO convertirConvocatoriaADTO(Convocatoria convocatoria) {

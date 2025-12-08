@@ -18,4 +18,10 @@ public interface ConvocatoriaService {
 
 
     ConvocatoriaResponseDTO actualizarParcialmenteConvocatoria(Long id, Convocatoria convocatoria);
+
+    void eliminarTodasConvocatorias();
+
+    List<ConvocatoriaResponseDTO> encontrarPorEstado(Estado estado);
+
+    List<ConvocatoriaResponseDTO> obtenerTodasLasConvocatorias();
 }
